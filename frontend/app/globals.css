@@ -92,7 +92,7 @@ body {
   color: #fff;
 }
 
-section[id] {
+[id] {
   scroll-margin-top: 84px;
 }
 
@@ -173,6 +173,144 @@ section[id] {
 }
 
 /* ------------------------------------------------------------------
+   About timeline: centre line that lights up with scroll (see Timeline.tsx)
+------------------------------------------------------------------- */
+.timeline-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1rem;
+  width: 1px;
+  background: var(--color-line-strong);
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .timeline-track {
+    left: 50%;
+  }
+}
+.timeline-fill {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(var(--progress, 0) * 100%);
+  background: linear-gradient(180deg, transparent, var(--color-accent) 12%, var(--color-sky));
+  box-shadow: 0 0 10px 1px rgb(139 156 255 / 0.55);
+}
+.timeline-head {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--progress, 0) * 100%);
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  background: var(--color-sky);
+  box-shadow: 0 0 0 3px rgb(92 200 255 / 0.2), 0 0 18px 4px rgb(92 200 255 / 0.6);
+  opacity: calc(min(var(--progress, 0) * 40, 1));
+}
+
+/* Rows appear when the glow reaches their dot, and fold away again when scrolling back up */
+.timeline-card {
+  --from: 0px;
+  transition:
+    opacity 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.timeline-card.from-left {
+  --from: -48px;
+}
+.timeline-card.from-right {
+  --from: 48px;
+}
+@media (max-width: 1023px) {
+  .timeline-card.from-left,
+  .timeline-card.from-right {
+    --from: 24px;
+  }
+}
+.timeline--ready [data-row]:not(.is-lit) .timeline-card {
+  opacity: 0;
+  transform: translateX(var(--from)) translateY(16px) scale(0.96);
+}
+.timeline--ready [data-row]:not(.is-lit) .timeline-label {
+  opacity: 0.45;
+}
+
+/* Education & course cards: no fill, just a border that glows on hover */
+.card-outline {
+  position: relative;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 20px;
+  background: transparent;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+.card-outline:hover {
+  border-color: rgb(139 156 255 / 0.55);
+  box-shadow: 0 0 14px -6px rgb(139 156 255 / 0.4);
+}
+
+/* Dot on the line for each card */
+.timeline-node {
+  position: absolute;
+  top: 2.25rem;
+  left: 1rem;
+  z-index: 1;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg);
+  transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+}
+@media (min-width: 1024px) {
+  .timeline-node {
+    left: 50%;
+  }
+}
+.timeline-node.is-lit {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px rgb(139 156 255 / 0.18), 0 0 14px 2px rgb(139 156 255 / 0.55);
+}
+
+/* Short line from the dot to its card (desktop) */
+.timeline-connector {
+  position: absolute;
+  top: 2.25rem;
+  width: 2.5rem; /* half of the lg:gap-x-20 column gap: card edge to centre line */
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-line-strong), var(--color-line-strong));
+}
+
+/* Group pill sitting on the line */
+.timeline-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 9999px;
+  background: var(--color-bg);
+  padding: 0.45rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-subtle);
+  transition: color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, opacity 0.5s ease;
+}
+.timeline-label.is-lit {
+  color: var(--color-ink);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 16px -2px rgb(139 156 255 / 0.5);
+}
+.timeline-label svg {
+  color: var(--color-accent);
+}
+
+/* ------------------------------------------------------------------
    Advanced motion
 ------------------------------------------------------------------- */
 /* Scroll progress bar — pure CSS scroll-driven animation */
@@ -249,14 +387,22 @@ section[id] {
   clip-path: circle(0% at var(--fx, 50%) var(--fy, 50%));
   transition: clip-path 0.7s cubic-bezier(0.3, 0.7, 0.4, 1);
 }
-.btn-fx:hover,
 .btn-fx:focus-visible {
   color: #fff;
   border-color: var(--fill);
 }
-.btn-fx:hover::before,
 .btn-fx:focus-visible::before {
   clip-path: circle(150% at var(--fx, 50%) var(--fy, 50%));
+}
+/* Hover only on devices that really hover, so a tap on a phone doesn't leave the fill stuck on */
+@media (hover: hover) {
+  .btn-fx:hover {
+    color: #fff;
+    border-color: var(--fill);
+  }
+  .btn-fx:hover::before {
+    clip-path: circle(150% at var(--fx, 50%) var(--fy, 50%));
+  }
 }
 .btn-icon {
   transform: rotate(var(--r0, 0deg));
@@ -265,9 +411,161 @@ section[id] {
 .btn-icon--send {
   --r0: 45deg; /* Send points up-right by default; start it pointing right */
 }
-.btn-fx:hover .btn-icon,
+.btn-icon--up {
+  --turn: -45deg; /* turn up-right instead of down-right */
+}
 .btn-fx:focus-visible .btn-icon {
-  transform: rotate(calc(var(--r0, 0deg) + 45deg));
+  transform: rotate(calc(var(--r0, 0deg) + var(--turn, 45deg)));
+}
+@media (hover: hover) {
+  .btn-fx:hover .btn-icon {
+    transform: rotate(calc(var(--r0, 0deg) + var(--turn, 45deg)));
+  }
+}
+
+/* Resume pages in the viewer: sized like the poster (fit the screen), split across pages */
+.resume-page,
+.resume-placeholder,
+.resume-fallback {
+  display: block;
+  max-height: calc(100dvh - 9.5rem);
+  max-width: calc((100vw - 1rem) / var(--pages, 1));
+}
+.resume-page {
+  height: auto;
+  width: auto;
+}
+.resume-placeholder,
+.resume-fallback {
+  aspect-ratio: 1 / 1.4142;
+  height: calc(100dvh - 9.5rem);
+}
+@media (min-width: 640px) {
+  .resume-page,
+  .resume-placeholder,
+  .resume-fallback {
+    max-height: calc(100dvh - 10.5rem);
+    max-width: calc((100vw - 4rem) / var(--pages, 1));
+  }
+  .resume-placeholder,
+  .resume-fallback {
+    height: calc(100dvh - 10.5rem);
+  }
+}
+
+/* Desktop navbar dropdown */
+.nav-dropdown {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top center;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.3s;
+}
+.nav-dropdown.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s;
+}
+/* Once open, moving to another menu or entry morphs the box from its previous size and place */
+.nav-dropdown.is-open.is-morphing {
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s,
+    left 0.65s cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 0.65s cubic-bezier(0.3, 0.7, 0.2, 1),
+    height 0.65s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.nav-preview {
+  animation: nav-preview-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes nav-preview-in {
+  from { opacity: 0; transform: translateX(10px); }
+}
+
+/* Mobile navbar: hamburger morphs into an X */
+.burger {
+  display: grid;
+  place-content: center;
+  gap: 5px;
+}
+.burger-line {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: currentColor;
+  transition:
+    transform 0.4s cubic-bezier(0.3, 0.7, 0.4, 1),
+    opacity 0.25s ease;
+}
+.burger.is-open .burger-line:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+.burger.is-open .burger-line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+.burger.is-open .burger-line:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+@media (min-width: 768px) {
+  .burger {
+    display: none;
+  }
+}
+
+/* Mobile menu panel: wipes down when opened, items rise in one by one */
+.mobile-menu {
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 0.5s cubic-bezier(0.3, 0.7, 0.4, 1),
+    visibility 0s linear 0.5s;
+}
+.mobile-menu.is-open {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 0.5s cubic-bezier(0.3, 0.7, 0.4, 1),
+    visibility 0s;
+}
+.mobile-menu-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    color 0.3s ease;
+}
+.mobile-menu.is-open .mobile-menu-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s ease calc(120ms + var(--i, 0) * 60ms),
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(120ms + var(--i, 0) * 60ms),
+    color 0.3s ease;
+}
+
+/* Thesis poster viewer */
+.viewer-backdrop {
+  animation: viewer-fade 0.35s ease-out both;
+}
+.viewer-image {
+  animation: viewer-zoom 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes viewer-fade {
+  from { opacity: 0; }
+}
+@keyframes viewer-zoom {
+  from { opacity: 0; transform: scale(0.94) translateY(12px); }
 }
 
 /* Orbiting ring behind the code card */

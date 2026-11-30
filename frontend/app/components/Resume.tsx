@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Download, FileText, X } from "lucide-react";
+import { createContext, useCallback, useContext, useState } from "react";
+import { Download } from "lucide-react";
 
 import { profile } from "../data/portfolio";
+import ResumeDocument from "./ResumeDocument";
+import Viewer from "./Viewer";
 
 const ResumeContext = createContext<() => void>(() => {});
 
@@ -13,66 +15,31 @@ const downloadUrl = `https://drive.google.com/uc?export=download&id=${profile.re
 export function ResumeProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const openResume = useCallback(() => setOpen(true), []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const closeResume = useCallback(() => setOpen(false), []);
 
   return (
     <ResumeContext.Provider value={openResume}>
       {children}
       {open && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Resume"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-0 backdrop-blur-sm sm:p-6"
-          onClick={() => setOpen(false)}
+        <Viewer
+          label="Resume"
+          onClose={closeResume}
+          frameClassName="bg-white"
+          actions={
+            <a
+              href={downloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Download resume"
+              className="btn-fx inline-flex h-11 items-center gap-2 rounded-full border border-white/40 px-4 text-sm font-semibold text-white"
+            >
+              <Download size={16} />
+              <span className="hidden sm:inline">Download</span>
+            </a>
+          }
         >
-          <div
-            className="flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden border border-line bg-surface shadow-2xl sm:h-[90vh] sm:rounded-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <header className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4 sm:px-5">
-              <div className="flex items-center gap-2 text-sm font-medium text-ink">
-                <FileText size={16} className="text-accent" />
-                Resume — {profile.name}
-              </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href={downloadUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-fx inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-sm text-muted"
-                >
-                  <Download size={15} />
-                  <span className="hidden sm:inline">Download</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close resume"
-                  className="btn-fx rounded-full p-2 text-muted"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-            </header>
-            <iframe
-              src={previewUrl}
-              title={`${profile.name} resume`}
-              className="block min-h-0 w-full flex-1 border-0 bg-surface-2"
-            />
-          </div>
-        </div>
+          <ResumeDocument fallbackUrl={previewUrl} title={`${profile.name} resume`} />
+        </Viewer>
       )}
     </ResumeContext.Provider>
   );

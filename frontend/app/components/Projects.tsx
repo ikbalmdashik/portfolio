@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
-import { projects } from "../data/portfolio";
+import { projects, slug } from "../data/portfolio";
 import SectionHeading from "./SectionHeading";
 
 export default function Projects() {
@@ -22,6 +22,7 @@ export default function Projects() {
             return (
               <article
                 key={p.title}
+                id={`project-${slug(p.title)}`}
                 data-reveal
                 style={{ "--reveal-delay": `${(i % 2) * 100}ms` } as React.CSSProperties}
                 className="panel panel-hover group flex flex-col p-7 sm:p-8"

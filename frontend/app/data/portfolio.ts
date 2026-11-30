@@ -43,6 +43,13 @@ export const profile = {
     "I'm a Computer Science graduate and full-stack developer who enjoys turning complex problems into useful, well-crafted digital products across web and mobile platforms. I focus on end-to-end development, clean architecture, and building performant solutions.",
 };
 
+/** URL-safe id for in-page links, e.g. "Databases & ORMs" → "databases-orms" */
+export const slug = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 export const navItems = [
   { name: "About", href: "#about" },
   { name: "Skills", href: "#skills" },
@@ -55,14 +62,20 @@ export const education = [
   {
     degree: "B.Sc. in Computer Science & Engineering",
     institution: "American International University - Bangladesh (AIUB)",
+    level: "University",
     timeline: "2020 – 2025",
+    description:
+      "Studied software engineering, algorithms, databases and web, mobile and AI development, finishing with a machine-learning thesis on financial market volatility.",
     link: "https://www.aiub.edu/",
     logo: AIUBLogo,
   },
   {
     degree: "Higher Secondary Certificate (HSC)",
     institution: "Willes Little Flower School & College",
+    level: "College",
     timeline: "2017 – 2019",
+    description:
+      "Completed higher secondary education, building the foundation in mathematics and analytical thinking that led into computer science.",
     link: "https://wlfsc.edu.bd/",
     logo: WLFSCLogo,
   },

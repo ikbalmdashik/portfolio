@@ -1,6 +1,6 @@
 import { Briefcase, Calendar, Check, MapPin } from "lucide-react";
 
-import { experiences } from "../data/portfolio";
+import { experiences, slug } from "../data/portfolio";
 import SectionHeading from "./SectionHeading";
 
 export default function Experience() {
@@ -11,7 +11,7 @@ export default function Experience() {
 
         <ol className="relative space-y-8 border-l border-line pl-6 sm:pl-10">
           {experiences.map((exp) => (
-            <li key={exp.company} data-reveal className="relative">
+            <li key={exp.company} id={`exp-${slug(exp.company)}`} data-reveal className="relative">
               <span className="absolute top-8 -left-[29px] flex h-3 w-3 items-center justify-center sm:-left-[45px]">
                 <span className="absolute h-3 w-3 rounded-full bg-accent/30" />
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />

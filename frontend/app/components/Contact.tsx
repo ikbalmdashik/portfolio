@@ -68,7 +68,7 @@ export default function Contact() {
                 </>
               );
               return (
-                <li key={label}>
+                <li key={label} id={`contact-${label.toLowerCase()}`}>
                   {href ? (
                     <a href={href} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-wash">
                       {inner}
@@ -79,7 +79,7 @@ export default function Contact() {
                 </li>
               );
             })}
-            <li className="flex items-center gap-3 px-5 py-4">
+            <li id="contact-social" className="flex items-center gap-3 px-5 py-4">
               <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="btn-fx flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted">
                 <FaGithub size={16} />
               </a>

@@ -1,4 +1,4 @@
-import { skillCategories } from "../data/portfolio";
+import { skillCategories, slug } from "../data/portfolio";
 import SectionHeading from "./SectionHeading";
 
 export default function Skills() {
@@ -17,6 +17,7 @@ export default function Skills() {
           {skillCategories.map((cat, i) => (
             <div
               key={cat.title}
+              id={`skill-${slug(cat.title)}`}
               data-reveal
               style={{ "--reveal-delay": `${(i % 3) * 80}ms` } as React.CSSProperties}
               className={`panel panel-hover p-6 ${i === 0 ? "lg:row-span-1" : ""}`}

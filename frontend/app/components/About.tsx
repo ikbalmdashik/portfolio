@@ -1,103 +1,122 @@
 import Image from "next/image";
-import { ArrowUpRight, GraduationCap } from "lucide-react";
+import { ArrowRight, BookOpen, FlaskConical, GraduationCap } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import { courses, education, profile, thesis } from "../data/portfolio";
+import PosterViewer from "./PosterViewer";
 import SectionHeading from "./SectionHeading";
+import Timeline from "./Timeline";
+
+/** Pill that sits on the timeline line to start a group (Education, Courses, Thesis) */
+function TimelineLabel({ id, icon: Icon, children }: { id: string; icon: LucideIcon; children: React.ReactNode }) {
+  return (
+    <div id={id} data-row className="relative flex lg:justify-center">
+      <span data-node className="timeline-label">
+        <Icon size={14} />
+        {children}
+      </span>
+    </div>
+  );
+}
+
+/** One row of the timeline: a dot on the line and a card on the left or right (always right on mobile) */
+function TimelineItem({ side, children }: { side: "left" | "right"; children: React.ReactNode }) {
+  const left = side === "left";
+  return (
+    <div data-row className="relative pl-12 lg:grid lg:grid-cols-2 lg:gap-x-20 lg:pl-0">
+      <span data-node className="timeline-node" aria-hidden />
+      <span
+        aria-hidden
+        className={`timeline-connector hidden lg:block ${left ? "right-1/2" : "left-1/2"}`}
+      />
+      <div className={`timeline-card ${left ? "from-left lg:col-start-1" : "from-right lg:col-start-2"}`}>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export default function About() {
+  let row = 0;
+  const nextSide = (): "left" | "right" => (row++ % 2 === 0 ? "left" : "right");
+
   return (
     <section id="about" className="relative px-4 py-24 sm:px-6 lg:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading index="01" eyebrow="About" title="More than just" accent="code." />
 
-        <div className="grid gap-12 lg:grid-cols-[1fr_1fr]">
-          <p data-reveal className="text-xl leading-9 text-ink/90 sm:text-2xl sm:leading-10">
-            {profile.about}
-          </p>
+        <p data-reveal className="max-w-3xl text-xl leading-9 text-ink/90 sm:text-2xl sm:leading-10">
+          {profile.about}
+        </p>
 
+        <Timeline className="mt-20 flex flex-col gap-10 lg:gap-14">
           {/* Education */}
-          <div data-reveal className="space-y-4">
-            <h3 className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-subtle">
-              <GraduationCap size={14} className="text-accent" /> Education
-            </h3>
-            {education.map((e) => (
-              <a
-                key={e.institution}
-                href={e.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="panel panel-hover group flex items-center gap-5 p-5"
-              >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5">
-                  <Image src={e.logo} alt="" width={48} height={48} className="h-full w-full object-contain" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium text-ink">{e.degree}</span>
-                  <span className="mt-0.5 block text-sm text-muted">{e.institution}</span>
-                  <span className="mt-1.5 block text-xs text-accent">{e.timeline}</span>
-                </span>
-                <ArrowUpRight size={18} className="shrink-0 text-subtle transition-colors group-hover:text-ink" />
-              </a>
-            ))}
-          </div>
-        </div>
+          <TimelineLabel id="education" icon={GraduationCap}>Education</TimelineLabel>
+          {education.map((e) => (
+            <TimelineItem key={e.institution} side={nextSide()}>
+              <article className="card-outline p-6 sm:p-7">
+                <div className="flex items-start justify-between gap-4">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-line">
+                    <Image src={e.logo} alt="" width={48} height={48} className="h-full w-full object-contain" />
+                  </span>
+                  <div className="flex flex-col items-end gap-2 text-right">
+                    <span className="chip">{e.level}</span>
+                    <span className="font-mono text-xs text-accent">{e.timeline}</span>
+                  </div>
+                </div>
+                <h3 className="mt-5 text-xl font-semibold tracking-tight text-ink">{e.degree}</h3>
+                <p className="mt-1 text-sm text-muted">{e.institution}</p>
+                <p className="mt-4 text-sm leading-6 text-muted">{e.description}</p>
+                <a
+                  href={e.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-fx mt-6 inline-flex h-10 items-center gap-2 rounded-full border border-line-strong pr-4 pl-5 text-sm font-semibold text-ink"
+                >
+                  Visit website
+                  <ArrowRight size={15} className="btn-icon btn-icon--up" />
+                </a>
+              </article>
+            </TimelineItem>
+          ))}
 
-        {/* Thesis */}
-        <article data-reveal className="panel mt-16 grid overflow-hidden lg:grid-cols-2">
-          <div className="flex flex-col justify-center p-8 sm:p-10">
-            <p className="text-xs font-medium uppercase tracking-[0.25em] text-accent">{thesis.tag}</p>
-            <h3 className="mt-4 font-semibold tracking-tight text-3xl leading-tight text-ink sm:text-4xl">{thesis.title}</h3>
-            <p className="mt-5 leading-7 text-muted">{thesis.description}</p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {thesis.technologies.map((t) => (
-                <span key={t} className="chip">{t}</span>
-              ))}
-            </div>
-          </div>
-          <a
-            href={thesis.image.src}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open thesis poster in full size"
-            className="group relative block border-t border-line bg-wash lg:border-t-0 lg:border-l"
-          >
-            <Image
-              src={thesis.image}
-              alt={`Research poster: ${thesis.title}`}
-              placeholder="blur"
-              sizes="(min-width: 1024px) 560px, 100vw"
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-            />
-            <span className="absolute right-4 bottom-4 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs text-ink backdrop-blur">
-              View poster <ArrowUpRight size={13} />
-            </span>
-          </a>
-        </article>
-
-        {/* Courses */}
-        <div className="mt-16">
-          <h3 data-reveal className="mb-6 text-xs font-medium uppercase tracking-[0.25em] text-subtle">
-            Courses & Specialized Study
-          </h3>
-          <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-            {courses.map((c, i) => (
-              <div
-                key={c.title}
-                data-reveal
-                style={{ "--reveal-delay": `${(i % 3) * 80}ms` } as React.CSSProperties}
-                className="flex flex-col bg-surface p-6 transition-colors hover:bg-surface-2"
-              >
-                <h4 className="font-medium text-ink">{c.title}</h4>
-                <p className="mt-2 flex-1 text-sm leading-6 text-muted">{c.description}</p>
+          {/* Courses */}
+          <TimelineLabel id="courses" icon={BookOpen}>Courses & Specialized Study</TimelineLabel>
+          {courses.map((c, i) => (
+            <TimelineItem key={c.title} side={nextSide()}>
+              <div className="card-outline p-6">
+                <span className="text-xs font-medium uppercase tracking-[0.2em] text-subtle">
+                  Course {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-3 text-lg font-semibold tracking-tight text-ink">{c.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">{c.description}</p>
                 <div className="mt-5 flex flex-wrap gap-1.5">
                   {c.technologies.map((t) => (
                     <span key={t} className="chip">{t}</span>
                   ))}
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
+            </TimelineItem>
+          ))}
+
+          {/* Thesis */}
+          <TimelineLabel id="thesis" icon={FlaskConical}>Thesis</TimelineLabel>
+          <TimelineItem side="left">
+            <div className="card-outline p-8 sm:p-10">
+              <p className="text-xs font-medium uppercase tracking-[0.25em] text-accent">{thesis.tag}</p>
+              <h3 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-ink">{thesis.title}</h3>
+              <p className="mt-5 leading-7 text-muted">{thesis.description}</p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {thesis.technologies.map((t) => (
+                  <span key={t} className="chip">{t}</span>
+                ))}
+              </div>
+            </div>
+          </TimelineItem>
+          <TimelineItem side="right">
+            <PosterViewer image={thesis.image} title={thesis.title} />
+          </TimelineItem>
+        </Timeline>
       </div>
     </section>
   );
