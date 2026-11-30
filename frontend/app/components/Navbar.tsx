@@ -21,12 +21,25 @@ export default function Navbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [menuKey, setMenuKey] = useState("#about");
   const [sub, setSub] = useState(0);
+  // True once an entry is hovered inside the current menu: only then does the preview animate on its own
+  // (on a menu switch the whole content animates instead, so the preview shouldn't animate twice)
+  const [entryChanged, setEntryChanged] = useState(false);
+  // On a menu switch the previous menu stays underneath, fading out, while the new one slides in over it,
+  // so the box never shows an empty frame
+  const [leavingMenu, setLeavingMenu] = useState<{ key: string; sub: number; width: number; id: number } | null>(null);
+  const leaveId = useRef(0);
+  const previewEntry = (i: number) => {
+    if (i === sub) return;
+    setSub(i);
+    setEntryChanged(true);
+  };
   const closeTimer = useRef<number | undefined>(undefined);
   // The dropdown box morphs (position, width, height) from one menu to the next
   const dropdownAreaRef = useRef<HTMLDivElement>(null);
   const dropdownContentRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ left: 0, width: 640, height: 0 });
   const [morph, setMorph] = useState(false); // off while opening from closed, so it doesn't grow from the old size
+  const fadingOut = useRef<number | undefined>(undefined); // timer while the closed box is still fading out
 
   // Slide the pill under a link; with no link, park it on the active section (or hide it)
   const movePill = useCallback(
@@ -46,6 +59,8 @@ export default function Navbar() {
   const closeDropdown = useCallback(() => {
     cancelClose();
     setDropdownOpen(false);
+    window.clearTimeout(fadingOut.current);
+    fadingOut.current = window.setTimeout(() => (fadingOut.current = undefined), 300);
     movePill();
   }, [movePill]);
   // Small delay so the pointer can travel from the link down into the dropdown
@@ -58,7 +73,9 @@ export default function Navbar() {
     if (!navMenus[href]) return setDropdownOpen(false);
     if (href !== menuKey) {
       setMenuKey(href);
+      if (dropdownOpen) setLeavingMenu({ key: menuKey, sub, width: box.width, id: ++leaveId.current });
       setSub(0);
+      setEntryChanged(false);
     }
     // Centre the box under the link, kept inside the page column
     const area = dropdownAreaRef.current;
@@ -69,7 +86,9 @@ export default function Navbar() {
       const left = Math.min(Math.max(0, l.left + l.width / 2 - a.left - width / 2), a.width - width);
       setBox((b) => ({ ...b, left, width }));
     }
-    if (!dropdownOpen) {
+    // Opening from fully closed: place the box without animating. Reopening while it is still
+    // fading out (0.3s) keeps the morph on, or the visible box would jump to its new spot.
+    if (!dropdownOpen && fadingOut.current === undefined) {
       setMorph(false);
       requestAnimationFrame(() => requestAnimationFrame(() => setMorph(true)));
     }
@@ -216,34 +235,58 @@ export default function Navbar() {
               } ${morph ? "is-morphing" : ""}`}
             >
               {/* Laid out at the target width; the box around it animates to match */}
-              <div ref={dropdownContentRef} style={{ width: box.width }} className="grid grid-cols-[230px_1fr]">
-                <ul className="border-r border-line p-2">
-                  {navMenus[menuKey].map((entry, i) => (
-                    <li key={entry.href}>
-                      <a
-                        href={entry.href}
-                        onMouseEnter={() => setSub(i)}
-                        onFocus={() => setSub(i)}
-                        onClick={closeDropdown}
-                        className={`block rounded-xl px-3 py-2.5 transition-colors ${
-                          i === sub ? "bg-accent/10 text-ink" : "text-muted hover:text-ink"
-                        }`}
-                      >
+              {leavingMenu && (
+                <div
+                  key={leavingMenu.id}
+                  aria-hidden
+                  inert
+                  onAnimationEnd={() => setLeavingMenu((l) => (l?.id === leavingMenu.id ? null : l))}
+                  style={{ width: leavingMenu.width }}
+                  className="nav-fade-out pointer-events-none absolute top-0 left-0 grid grid-cols-[230px_1fr]"
+                >
+                  <ul className="border-r border-line p-2">
+                    {navMenus[leavingMenu.key].map((entry, i) => (
+                      <li key={entry.href} className={`rounded-xl px-3 py-2.5 ${i === leavingMenu.sub ? "bg-accent/10 text-ink" : "text-muted"}`}>
                         <span className="block text-sm font-medium">{entry.title}</span>
                         <span className="block truncate text-xs text-subtle">{entry.hint}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  key={`${menuKey}-${sub}`}
-                  href={navMenus[menuKey][sub]?.href}
-                  onClick={closeDropdown}
-                  tabIndex={-1}
-                  className="nav-preview block p-5"
-                >
-                  {navMenus[menuKey][sub]?.preview}
-                </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="p-5">{navMenus[leavingMenu.key][leavingMenu.sub]?.preview}</div>
+                </div>
+              )}
+              {/* relative: painted above the fading-out menu */}
+              <div ref={dropdownContentRef} style={{ width: box.width }} className="relative">
+                {/* Keyed by menu: switching menus slides the whole new content in while the box morphs */}
+                <div key={menuKey} className="nav-preview grid grid-cols-[230px_1fr]">
+                  <ul className="border-r border-line p-2">
+                    {navMenus[menuKey].map((entry, i) => (
+                      <li key={entry.href}>
+                        <a
+                          href={entry.href}
+                          onMouseEnter={() => previewEntry(i)}
+                          onFocus={() => previewEntry(i)}
+                          onClick={closeDropdown}
+                          className={`block rounded-xl px-3 py-2.5 transition-colors ${
+                            i === sub ? "bg-accent/10 text-ink" : "text-muted hover:text-ink"
+                          }`}
+                        >
+                          <span className="block text-sm font-medium">{entry.title}</span>
+                          <span className="block truncate text-xs text-subtle">{entry.hint}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    key={`${menuKey}-${sub}`}
+                    href={navMenus[menuKey][sub]?.href}
+                    onClick={closeDropdown}
+                    tabIndex={-1}
+                    className={`block p-5 ${entryChanged ? "nav-preview" : ""}`}
+                  >
+                    {navMenus[menuKey][sub]?.preview}
+                  </a>
+                </div>
               </div>
             </div>
           </div>

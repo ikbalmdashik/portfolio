@@ -79,16 +79,19 @@ const aboutMenu: MenuEntry[] = [
     hint: "Academic research",
     href: "#thesis",
     preview: (
-      <div className="grid grid-cols-[120px_1fr] gap-4">
-        {/* Fill the full height of the text column (no empty strip under the poster) */}
-        <span className="relative block overflow-hidden rounded-lg border border-line bg-white">
-          <Image src={thesis.image} alt="" fill sizes="120px" className="object-cover object-top" />
-        </span>
-        <div>
-          <Eyebrow icon={FlaskConical}>{thesis.tag}</Eyebrow>
-          <p className="mt-3 text-base leading-snug font-semibold text-ink">{thesis.title}</p>
-          <p className="mt-2 line-clamp-3 text-xs leading-5 text-muted">{thesis.description}</p>
-          <Chips items={thesis.technologies} max={3} />
+      <div>
+        {/* Label spans the full width so the poster beside the text doesn't squeeze it onto two lines */}
+        <Eyebrow icon={FlaskConical}>{thesis.tag}</Eyebrow>
+        <div className="mt-3 grid grid-cols-[120px_1fr] gap-4">
+          {/* Fill the full height of the text column (no empty strip under the poster) */}
+          <span className="relative block overflow-hidden rounded-lg border border-line bg-white">
+            <Image src={thesis.image} alt="" fill sizes="120px" className="object-cover object-top" />
+          </span>
+          <div>
+            <p className="text-base leading-snug font-semibold text-ink">{thesis.title}</p>
+            <p className="mt-2 line-clamp-3 text-xs leading-5 text-muted">{thesis.description}</p>
+            <Chips items={thesis.technologies} max={3} />
+          </div>
         </div>
       </div>
     ),

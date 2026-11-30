@@ -489,6 +489,16 @@ body {
 @keyframes nav-preview-in {
   from { opacity: 0; transform: translateX(10px); }
 }
+.nav-fade-out {
+  animation: nav-fade-out 0.2s ease-out both;
+}
+@keyframes nav-fade-out {
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-preview { animation: none; }
+  .nav-fade-out { animation-duration: 1ms; }
+}
 
 /* Mobile navbar: hamburger morphs into an X */
 .burger {
