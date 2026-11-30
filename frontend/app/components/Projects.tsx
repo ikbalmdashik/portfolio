@@ -27,7 +27,7 @@ export default function Projects() {
                 className="panel panel-hover group flex flex-col p-7 sm:p-8"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-[0.2em] text-subtle">
+                  <span className="text-xs font-medium uppercase tracking-[0.2em] text-subtle">
                     {String(i + 1).padStart(2, "0")} — {p.category}
                   </span>
                   <a
@@ -35,13 +35,13 @@ export default function Projects() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Open ${p.title}`}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition-all group-hover:border-accent/50 group-hover:text-ink"
+                    className="btn-fx flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted"
                   >
-                    <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight size={16} className="btn-icon" />
                   </a>
                 </div>
 
-                <h3 className="mt-10 font-serif text-4xl leading-tight text-ink">{p.title}</h3>
+                <h3 className="mt-10 font-semibold tracking-tight text-4xl leading-tight text-ink">{p.title}</h3>
                 <p className="mt-4 flex-1 leading-7 text-muted">{p.description}</p>
 
                 <div className="mt-6 flex flex-wrap gap-1.5">

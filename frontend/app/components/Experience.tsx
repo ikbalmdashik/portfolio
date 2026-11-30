@@ -21,7 +21,7 @@ export default function Experience() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <h3 className="text-2xl font-semibold text-ink">{exp.role}</h3>
-                    <p className="mt-1 font-serif text-xl italic text-accent">{exp.company}</p>
+                    <p className="mt-1 text-lg font-medium text-accent">{exp.company}</p>
                   </div>
                   <span className="chip">{exp.type}</span>
                 </div>

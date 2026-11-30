@@ -38,7 +38,7 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
           onClick={() => setOpen(false)}
         >
           <div
-            className="flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden border border-line bg-[#0a0d16] shadow-2xl sm:h-[90vh] sm:rounded-2xl"
+            className="flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden border border-line bg-surface shadow-2xl sm:h-[90vh] sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <header className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4 sm:px-5">
@@ -51,7 +51,7 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
                   href={downloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:border-accent/50 hover:text-ink"
+                  className="btn-fx inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-sm text-muted"
                 >
                   <Download size={15} />
                   <span className="hidden sm:inline">Download</span>
@@ -60,7 +60,7 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close resume"
-                  className="rounded-lg p-2 text-muted transition-colors hover:bg-white/5 hover:text-ink"
+                  className="btn-fx rounded-full p-2 text-muted"
                 >
                   <X size={18} />
                 </button>
@@ -69,7 +69,7 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
             <iframe
               src={previewUrl}
               title={`${profile.name} resume`}
-              className="block min-h-0 w-full flex-1 border-0 bg-[#0f1320]"
+              className="block min-h-0 w-full flex-1 border-0 bg-surface-2"
             />
           </div>
         </div>

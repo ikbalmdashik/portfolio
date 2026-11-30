@@ -17,7 +17,7 @@ export default function About() {
 
           {/* Education */}
           <div data-reveal className="space-y-4">
-            <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-subtle">
+            <h3 className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-subtle">
               <GraduationCap size={14} className="text-accent" /> Education
             </h3>
             {education.map((e) => (
@@ -34,7 +34,7 @@ export default function About() {
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium text-ink">{e.degree}</span>
                   <span className="mt-0.5 block text-sm text-muted">{e.institution}</span>
-                  <span className="mt-1.5 block font-mono text-xs text-accent">{e.timeline}</span>
+                  <span className="mt-1.5 block text-xs text-accent">{e.timeline}</span>
                 </span>
                 <ArrowUpRight size={18} className="shrink-0 text-subtle transition-colors group-hover:text-ink" />
               </a>
@@ -45,8 +45,8 @@ export default function About() {
         {/* Thesis */}
         <article data-reveal className="panel mt-16 grid overflow-hidden lg:grid-cols-2">
           <div className="flex flex-col justify-center p-8 sm:p-10">
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent">{thesis.tag}</p>
-            <h3 className="mt-4 font-serif text-3xl leading-tight text-ink sm:text-4xl">{thesis.title}</h3>
+            <p className="text-xs font-medium uppercase tracking-[0.25em] text-accent">{thesis.tag}</p>
+            <h3 className="mt-4 font-semibold tracking-tight text-3xl leading-tight text-ink sm:text-4xl">{thesis.title}</h3>
             <p className="mt-5 leading-7 text-muted">{thesis.description}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {thesis.technologies.map((t) => (
@@ -59,7 +59,7 @@ export default function About() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open thesis poster in full size"
-            className="group relative block border-t border-line bg-white/[0.02] lg:border-t-0 lg:border-l"
+            className="group relative block border-t border-line bg-wash lg:border-t-0 lg:border-l"
           >
             <Image
               src={thesis.image}
@@ -76,7 +76,7 @@ export default function About() {
 
         {/* Courses */}
         <div className="mt-16">
-          <h3 data-reveal className="mb-6 font-mono text-xs uppercase tracking-[0.25em] text-subtle">
+          <h3 data-reveal className="mb-6 text-xs font-medium uppercase tracking-[0.25em] text-subtle">
             Courses & Specialized Study
           </h3>
           <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
@@ -85,7 +85,7 @@ export default function About() {
                 key={c.title}
                 data-reveal
                 style={{ "--reveal-delay": `${(i % 3) * 80}ms` } as React.CSSProperties}
-                className="flex flex-col bg-[#070910] p-6 transition-colors hover:bg-[#0b0e18]"
+                className="flex flex-col bg-surface p-6 transition-colors hover:bg-surface-2"
               >
                 <h4 className="font-medium text-ink">{c.title}</h4>
                 <p className="mt-2 flex-1 text-sm leading-6 text-muted">{c.description}</p>

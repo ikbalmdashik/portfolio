@@ -1,5 +1,4 @@
 import About from "./components/About";
-import Background from "./components/Background";
 import Contact from "./components/Contact";
 import Experience from "./components/Experience";
 import Footer from "./components/Footer";
@@ -15,7 +14,6 @@ export default function Home() {
   return (
     <ResumeProvider>
       <div className="scroll-progress" aria-hidden />
-      <Background />
       <Navbar />
       <main className="relative">
         <Hero />

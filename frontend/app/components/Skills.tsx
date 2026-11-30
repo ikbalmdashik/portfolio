@@ -23,14 +23,14 @@ export default function Skills() {
             >
               <div className="flex items-baseline justify-between">
                 <h3 className="text-lg font-semibold text-ink">{cat.title}</h3>
-                <span className="font-mono text-xs text-subtle">{String(cat.skills.length).padStart(2, "0")}</span>
+                <span className="text-xs text-subtle">{String(cat.skills.length).padStart(2, "0")}</span>
               </div>
               <p className="mt-1.5 text-sm text-muted">{cat.summary}</p>
 
               <ul className="mt-6 space-y-1">
                 {cat.skills.map(({ name, icon: Icon, color, description }) => (
-                  <li key={name} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-white/[0.03]">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white/[0.03]">
+                  <li key={name} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-wash">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-wash">
                       <Icon size={17} style={{ color }} aria-hidden />
                     </span>
                     <span className="min-w-0">
@@ -48,7 +48,7 @@ export default function Skills() {
             className="panel flex flex-col justify-between p-6 md:col-span-2 lg:col-span-1"
             style={{ background: "linear-gradient(140deg, rgb(111 125 255 / 0.14), rgb(92 200 255 / 0.04))" }}
           >
-            <p className="font-serif text-2xl leading-snug text-ink">
+            <p className="text-2xl font-medium leading-snug tracking-tight text-ink">
               “Clean architecture, type safety and performance are defaults — not afterthoughts.”
             </p>
             <a href="#projects" className="mt-6 text-sm font-medium text-accent hover:text-ink">

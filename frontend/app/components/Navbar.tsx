@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Menu, X } from "lucide-react";
 
 import Icon from "../icon.png";
@@ -12,6 +12,22 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pill, setPill] = useState({ left: 0, width: 0, visible: false });
+  const linksRef = useRef<HTMLDivElement>(null);
+
+  // Slide the pill under a link; with no link, park it on the active section (or hide it)
+  const movePill = useCallback(
+    (el?: HTMLElement | null) => {
+      const target = el ?? linksRef.current?.querySelector<HTMLElement>(`a[href="${active}"]`);
+      if (!target) return setPill((p) => ({ ...p, visible: false }));
+      setPill({ left: target.offsetLeft, width: target.offsetWidth, visible: true });
+    },
+    [active]
+  );
+
+  useEffect(() => {
+    movePill();
+  }, [movePill]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -46,7 +62,7 @@ export default function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
         scrolled || menuOpen
-          ? "border-b border-line bg-[#05070c]/75 backdrop-blur-xl"
+          ? "border-b border-line bg-bg/75 backdrop-blur-xl"
           : "border-b border-transparent"
       }`}
     >
@@ -58,24 +74,31 @@ export default function Navbar() {
           <span className="text-[15px] font-semibold tracking-tight text-ink">{profile.name}</span>
         </a>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center md:flex">
+          <div ref={linksRef} onMouseLeave={() => movePill()} className="relative flex items-center gap-1">
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute inset-y-0 rounded-full border border-accent/50 bg-accent/10 transition-[left,width,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+              pill.visible ? "opacity-100" : "opacity-0"
+            }`}
+            style={{ left: pill.left, width: pill.width }}
+          />
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
+              onMouseEnter={(e) => movePill(e.currentTarget)}
+              onFocus={(e) => movePill(e.currentTarget)}
+              onBlur={() => movePill()}
               className={`relative rounded-full px-3.5 py-2 text-sm transition-colors ${
                 active === item.href ? "text-ink" : "text-muted hover:text-ink"
               }`}
             >
               {item.name}
-              <span
-                className={`absolute inset-x-3.5 -bottom-px h-px bg-gradient-to-r from-transparent via-accent to-transparent transition-opacity duration-300 ${
-                  active === item.href ? "opacity-100" : "opacity-0"
-                }`}
-              />
             </a>
           ))}
-          <ResumeButton className="ml-3 inline-flex items-center gap-2 rounded-full border border-line-strong bg-white/[0.04] px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-accent/50 hover:bg-accent/10">
+          </div>
+          <ResumeButton className="btn-fx ml-4 inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-sm font-medium text-ink">
             <FileText size={15} />
             Resume
           </ResumeButton>
@@ -86,28 +109,28 @@ export default function Navbar() {
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
-          className="rounded-full p-2 text-ink transition-colors hover:bg-white/5 md:hidden"
+          className="btn-fx rounded-full p-2 text-ink md:hidden"
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
 
       {menuOpen && (
-        <div className="h-[calc(100dvh-4rem)] border-t border-line bg-[#05070c] px-6 py-10 md:hidden">
+        <div className="h-[calc(100dvh-4rem)] border-t border-line bg-bg px-6 py-10 md:hidden">
           <div className="flex flex-col gap-2">
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className={`border-b border-line py-4 font-serif text-3xl ${
+                className={`border-b border-line py-4 font-semibold tracking-tight text-3xl ${
                   active === item.href ? "text-ink" : "text-muted"
                 }`}
               >
                 {item.name}
               </a>
             ))}
-            <ResumeButton className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm font-medium text-ink">
+            <ResumeButton className="btn-fx mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm font-medium text-ink">
               <FileText size={15} />
               View Resume
             </ResumeButton>
