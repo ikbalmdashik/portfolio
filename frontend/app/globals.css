@@ -20,6 +20,10 @@
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Every hover (links, rows, cards) eases in like the outline cards: a soft 0.4s, not an instant snap */
+  --default-transition-duration: 400ms;
+  --default-transition-timing-function: ease;
 }
 
 /* Dark palette (default) */
@@ -120,13 +124,6 @@ body {
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
-.panel-hover {
-  transition: border-color 0.3s ease, transform 0.3s ease, background 0.3s ease;
-}
-.panel-hover:hover {
-  border-color: rgb(139 156 255 / 0.35);
-  transform: translateY(-2px);
-}
 
 .chip {
   display: inline-flex;
@@ -162,10 +159,12 @@ body {
 .reveal-ready [data-reveal] {
   opacity: 0;
   transform: translateY(18px);
+  /* Keeps the outline cards' hover ease (border + glow) on cards that also reveal, with no reveal delay on it */
   transition:
-    opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-  transition-delay: var(--reveal-delay, 0ms);
+    opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms),
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms),
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
 }
 .reveal-ready [data-reveal].is-visible {
   opacity: 1;
@@ -173,7 +172,7 @@ body {
 }
 
 /* ------------------------------------------------------------------
-   About timeline: centre line that lights up with scroll (see Timeline.tsx)
+   Skills timeline: centre line that lights up with scroll (see Timeline.tsx)
 ------------------------------------------------------------------- */
 .timeline-track {
   position: absolute;
@@ -335,48 +334,13 @@ body {
   to { transform: scaleX(1); }
 }
 
-/* Panels: cursor-tracking border + inner glow */
-.panel::before,
-.panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.panel::before {
-  padding: 1px;
-  background: radial-gradient(
-    320px circle at var(--px, 50%) var(--py, 50%),
-    rgb(139 156 255 / 0.75),
-    rgb(92 200 255 / 0.25) 40%,
-    transparent 70%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.panel::after {
-  background: radial-gradient(
-    420px circle at var(--px, 50%) var(--py, 50%),
-    rgb(139 156 255 / 0.06),
-    transparent 65%
-  );
-}
-.panel:hover::before,
-.panel:hover::after {
-  opacity: 1;
-}
-
 /* Shared button hover: accent fill spreads from where the pointer entered
    (--fx/--fy, set in Interactions), text turns white, arrow icons turn 45° clockwise */
 .btn-fx {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  transition: color 0.35s ease-out, border-color 0.35s ease-out;
+  transition: color 0.4s ease, border-color 0.4s ease;
 }
 .btn-fx::before {
   content: "";

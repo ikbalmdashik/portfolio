@@ -191,8 +191,9 @@ export const experiences = [
   {
     role: "Full Stack Developer Intern",
     company: "Goinnovior",
+    website: "https://www.goinnovior.com/",
     location: "Mirpur DOHS, Dhaka",
-    period: "July 2025 – Present",
+    period: "July 2026 – November 2026",
     type: "Internship",
     responsibilities: [
       "Developed responsive web application features and UI components using Next.js & React.js.",
@@ -207,13 +208,22 @@ export const experiences = [
 
 export const projects = [
   {
+    title: "CloudPulse",
+    category: "Full-Stack Application",
+    description:
+      "A real-time service request system for IT and cloud operations. Operators submit requests, supervisors approve them, and a pool of background workers processes them in parallel by priority, with retries and live progress over WebSockets.",
+    technologies: ["Next.js", "NestJS", "Socket.io", "PostgreSQL", "Prisma", "TanStack Query", "Docker", "GitHub Actions"],
+    githubUrl: "https://github.com/ikbalmdashik/CloudPulse",
+    liveUrl: undefined as string | undefined,
+  },
+  {
     title: "Messenger",
     category: "Academic Project",
     description:
       "A real-time messaging application supporting instant text messages via Socket.io, profile management, email verification, and password recovery flow.",
-    technologies: ["Next.js", "Node.js", "Socket.io", "PostgreSQL", "TypeORM", "Nodemailer"],
+    technologies: ["Next.js", "NestJS", "Socket.io", "PostgreSQL", "TypeORM", "Passport JWT", "Nodemailer"],
     githubUrl: "https://github.com/ikbalmdashik/Messenger",
-    liveUrl: undefined as string | undefined,
+    liveUrl: "https://messenger-ikbalmdashik.vercel.app/",
   },
   {
     title: "Purabi General Insurance",
@@ -233,20 +243,11 @@ export const projects = [
     githubUrl: "https://github.com/ikbalmdashik/WalletHub",
     liveUrl: undefined,
   },
-  {
-    title: "Developer Portfolio",
-    category: "Web Engineering",
-    description:
-      "This site — a fast, accessible portfolio built with server components, a GPU-friendly animated background, and a token-based design system.",
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "React Server Components"],
-    githubUrl: "https://github.com/ikbalmdashik",
-    liveUrl: undefined,
-  },
 ];
 
 export const stats = [
   { value: "B.Sc.", label: "Computer Science & Engineering" },
   { value: "20+", label: "Technologies in daily use" },
-  { value: "4", label: "Featured projects" },
-  { value: "2025", label: "Industry experience since" },
+  { value: String(projects.length), label: "Featured projects" },
+  { value: "2026", label: "Industry experience since" },
 ];
