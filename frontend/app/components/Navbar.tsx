@@ -2,18 +2,17 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 
 import Icon from "../icon.png";
 import { navItems, profile } from "../data/portfolio";
 import { navMenus, navMenuWidth } from "./NavMenus";
 import { ResumeButton } from "./Resume";
+import MobileTabBar from "./MobileTabBar";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [expanded, setExpanded] = useState<string | null>(null); // mobile: section showing its entries
   const [pill, setPill] = useState({ left: 0, width: 0, visible: false });
   const linksRef = useRef<HTMLDivElement>(null);
 
@@ -119,7 +118,7 @@ export default function Navbar() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    const sections = navItems
+    const sections = [{ href: "#home" }, ...navItems]
       .map((item) => document.querySelector<HTMLElement>(item.href))
       .filter((el): el is HTMLElement => el !== null);
 
@@ -139,26 +138,17 @@ export default function Navbar() {
     };
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-  }, [menuOpen]);
-
-  const toggleMenu = () => {
-    setMenuOpen((open) => !open);
-    setExpanded(null);
-  };
-
   return (
     <>
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
-        scrolled || menuOpen
+        scrolled
           ? "border-b border-line bg-bg/75 backdrop-blur-xl"
           : "border-b border-transparent"
       }`}
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <a href="#home" className="flex items-center gap-3" onClick={() => setMenuOpen(false)}>
+        <a href="#home" className="flex items-center gap-3">
           <span className="relative h-8 w-8 overflow-hidden rounded-full ring-1 ring-line-strong">
             <Image src={Icon} alt="" fill sizes="32px" className="object-cover" />
           </span>
@@ -204,19 +194,11 @@ export default function Navbar() {
           </ResumeButton>
         </div>
 
-        {/* Hamburger that morphs into an X */}
-        <button
-          type="button"
-          onClick={toggleMenu}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          className={`burger btn-fx h-10 w-10 rounded-full border border-line-strong text-ink md:hidden ${menuOpen ? "is-open" : ""}`}
-        >
-          <span className="burger-line" />
-          <span className="burger-line" />
-          <span className="burger-line" />
-        </button>
+        {/* Mobile: navigation lives in the floating tab bar; the resume stays one tap away up here */}
+        <ResumeButton className="btn-fx inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-xs font-medium text-ink md:hidden">
+          <FileText size={14} />
+          Resume
+        </ResumeButton>
       </nav>
     </header>
 
@@ -293,74 +275,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile menu: wipes down, then the items rise in one after another. It sits outside <header>
-          because the header's own backdrop blur would stop this panel from blurring the page. */}
-      <div
-        id="mobile-menu"
-        inert={!menuOpen}
-        className={`mobile-menu fixed inset-x-0 top-16 z-40 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-bg/70 px-6 py-10 backdrop-blur-2xl md:hidden dark:bg-black/70 ${
-          menuOpen ? "is-open" : ""
-        }`}
-      >
-        <div className="flex flex-col gap-2">
-          {navItems.map((item, i) => {
-            const entries = navMenus[item.href] ?? [];
-            const isOpen = expanded === item.href;
-            return (
-              <div key={item.href} style={{ "--i": i } as React.CSSProperties} className="mobile-menu-item border-b border-line">
-                <div className="flex items-center justify-between">
-                  <a
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                    className={`group flex-1 py-4 text-3xl font-semibold tracking-tight transition-colors ${
-                      active === item.href ? "text-ink" : "text-muted hover:text-ink"
-                    }`}
-                  >
-                    <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">{item.name}</span>
-                  </a>
-                  {entries.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setExpanded(isOpen ? null : item.href)}
-                      aria-expanded={isOpen}
-                      aria-label={`${isOpen ? "Hide" : "Show"} ${item.name} sections`}
-                      className="btn-fx flex h-10 w-10 items-center justify-center rounded-full border border-line-strong text-muted"
-                    >
-                      <ChevronDown size={18} className={`transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
-                    </button>
-                  )}
-                </div>
-                {/* Entries slide open under the section name */}
-                <div className={`grid transition-[grid-template-rows] duration-400 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-                  <ul className="overflow-hidden" inert={!isOpen}>
-                    {entries.map((entry, k) => (
-                      <li key={entry.href}>
-                        <a
-                          href={entry.href}
-                          onClick={() => setMenuOpen(false)}
-                          style={{ transitionDelay: isOpen ? `${80 + k * 40}ms` : "0ms" }}
-                          className={`block border-l-2 border-line py-2 pl-4 transition-[opacity,transform,border-color] duration-300 hover:border-accent ${
-                            isOpen ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"
-                          } ${k === entries.length - 1 ? "mb-4" : ""}`}
-                        >
-                          <span className="block text-base font-medium text-ink">{entry.title}</span>
-                          <span className="block truncate text-xs text-subtle">{entry.hint}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            );
-          })}
-          <div className="mobile-menu-item mt-6" style={{ "--i": navItems.length } as React.CSSProperties}>
-            <ResumeButton className="btn-fx inline-flex w-fit items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm font-medium text-ink">
-              <FileText size={15} />
-              View Resume
-            </ResumeButton>
-          </div>
-        </div>
-      </div>
+      <MobileTabBar active={active} />
     </>
   );
 }

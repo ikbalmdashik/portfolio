@@ -23,8 +23,8 @@ const code: [string, string, "str" | "arr"][] = [
 export default function Hero() {
   return (
     <>
-    {/* Hero fills the first screen; the marquee sits on its bottom edge */}
-    <section id="home" className="relative flex min-h-[100svh] flex-col pt-20 sm:pt-24">
+    {/* Hero fills the first screen; the marquee sits on its bottom edge (on mobile, just above the floating tab bar) */}
+    <section id="home" className="relative flex min-h-[100svh] flex-col pt-[72px] pb-[calc(env(safe-area-inset-bottom)+86px)] sm:pt-24 md:pb-0">
       <div className="flex flex-1 items-center px-4 py-4 sm:px-6">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16">
         <div>
@@ -62,24 +62,24 @@ export default function Hero() {
             <span className="rise"><span style={{ "--d": "580ms" } as React.CSSProperties}>web.</span></span>
           </h1>
 
-          <p style={{ "--d": "700ms" } as React.CSSProperties} className="fade-up mt-5 max-w-xl text-[15px] leading-6 text-muted sm:text-lg sm:leading-8 lg:mt-6">
+          <p style={{ "--d": "700ms" } as React.CSSProperties} className="fade-up mt-4 max-w-xl text-[15px] leading-6 text-muted sm:mt-5 sm:text-lg sm:leading-8 lg:mt-6">
             {profile.summary}
           </p>
 
-          <div style={{ "--d": "820ms" } as React.CSSProperties} className="fade-up mt-6 flex flex-wrap items-center gap-3 lg:mt-8">
+          <div style={{ "--d": "820ms" } as React.CSSProperties} className="fade-up mt-5 flex items-center gap-2.5 sm:mt-6 sm:flex-wrap sm:gap-3 lg:mt-8">
             <a
               href="#projects"
-              className="btn-fx inline-flex h-12 items-center gap-2.5 rounded-full border border-line-strong pr-5 pl-6 text-sm font-semibold text-ink"
+              className="btn-fx inline-flex h-11 min-w-0 flex-auto items-center justify-center gap-2 rounded-full border border-line-strong px-3.5 text-sm font-semibold whitespace-nowrap text-ink sm:h-12 sm:flex-none sm:gap-2.5 sm:pr-5 sm:pl-6"
             >
               View selected work
-              <ArrowRight size={16} className="btn-icon" />
+              <ArrowRight size={16} className="btn-icon shrink-0" />
             </a>
             <a
               href="#contact"
-              className="btn-fx inline-flex h-12 items-center gap-2.5 rounded-full border border-line-strong pr-5 pl-6 text-sm font-semibold text-ink"
+              className="btn-fx inline-flex h-11 min-w-0 flex-auto items-center justify-center gap-2 rounded-full border border-line-strong px-3.5 text-sm font-semibold whitespace-nowrap text-ink sm:h-12 sm:flex-none sm:gap-2.5 sm:pr-5 sm:pl-6"
             >
               Get in touch
-<Send size={15} className="btn-icon btn-icon--send" />
+<Send size={15} className="btn-icon btn-icon--send shrink-0" />
             </a>
           </div>
 
@@ -155,10 +155,10 @@ export default function Hero() {
           {stats.map((s, i) => (
             <div
               key={s.label}
-              className={`px-5 py-3 ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line sm:border-t-0" : ""} ${i === 2 ? "sm:border-l" : ""}`}
+              className={`px-4 py-2.5 sm:px-5 sm:py-3 ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line sm:border-t-0" : ""} ${i === 2 ? "sm:border-l" : ""}`}
             >
               <dt className="text-[11px] leading-4 text-subtle sm:text-xs">{s.label}</dt>
-              <dd className="mt-1 font-semibold tracking-tight text-2xl text-ink sm:text-3xl">{s.value}</dd>
+              <dd className="mt-0.5 font-semibold tracking-tight text-xl text-ink sm:mt-1 sm:text-3xl">{s.value}</dd>
             </div>
           ))}
         </dl>

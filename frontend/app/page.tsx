@@ -15,7 +15,7 @@ export default function Home() {
     <ResumeProvider>
       <div className="scroll-progress" aria-hidden />
       <Navbar />
-      <main className="relative">
+      <main className="relative overflow-x-clip">
         <Hero />
         <About />
         <Skills />

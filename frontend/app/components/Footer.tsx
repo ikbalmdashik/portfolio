@@ -5,7 +5,7 @@ import { navItems, profile } from "../data/portfolio";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-line px-4 py-10 sm:px-6">
+    <footer className="border-t border-line px-4 pt-10 pb-32 sm:px-6 md:pb-10">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="font-semibold tracking-tight text-2xl text-ink">{profile.name}</p>
